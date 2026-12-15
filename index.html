@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>The Wedding of Fadlan &amp; Rahma — 29 Mei 2027 | Galaxy 3D Edition</title>
+  <meta name="description" content="Undangan Pernikahan Digital 3D Galaxy — Maulana Fadlan & Rahma Susvitasari, Sabtu 29 Mei 2027." />
+  <meta property="og:title" content="The Wedding of Fadlan & Rahma — 29 Mei 2027" />
+  <meta property="og:description" content="Written in the Stars — Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Anda merayakan hari bahagia Maulana Fadlan & Rahma Susvitasari." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js Real PBR WebGL 3D Engine (with built-in 3D Starfield fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+
+  <style>
+    /* =====================================================================
+       1. BLACK & GOLD GALAXY COSMOS DESIGN TOKENS
+       ===================================================================== */
+    :root {
+      --font-script: 'Great Vibes', cursive;
+      --font-serif: 'Cinzel', Georgia, serif;
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      --space-void: #030304;
+      --space-deep: #09080c;
+      --nebula-violet: #6d587a;
+      --nebula-cyan: #d9b15c;
+      --nebula-rose: #b88e58;
+      --star-gold: #dfb65d;
+      --star-bright: #faeaad;
+      --text-main: #f7f3ea;
+      --text-muted: rgba(226, 218, 202, 0.78);
+      --glass: rgba(8, 8, 11, 0.72);
+      --glass-strong: rgba(5, 5, 8, 0.88);
+      --border-cosmic: rgba(223, 182, 93, 0.28);
+      --border-gold: rgba(246, 224, 158, 0.50);
+      --shadow-cosmic: 0 28px 76px rgba(0, 0, 0, 0.82);
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: radial-gradient(ellipse at 28% 12%, #17130b 0%, #09080b 45%, #020203 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.locked { overflow: hidden; height: 100vh; height: 100dvh; }
+    img { display: block; max-width: 100%; }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* =====================================================================
+       2. REALISTIC WEBGL 3D GALAXY CANVAS & INTERACTIVE EXPLORE MODE
+       ===================================================================== */
+    #galaxy-webgl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: filter 0.5s ease;
+    }
+    body.explore-3d #galaxy-webgl {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+    body.explore-3d #galaxy-webgl:active { cursor: grabbing; }
+
+    .cosmic-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(4, 4, 6, 0.34) 0%, rgba(2, 2, 4, 0.78) 100%),
+        linear-gradient(180deg, rgba(3, 3, 5, 0.35) 0%, transparent 22%, transparent 78%, rgba(2, 2, 4, 0.90) 100%);
+      transition: opacity 0.5s ease;
+    }
+    body.explore-3d .cosmic-vignette { opacity: 0.15; }
+
+    /* =====================================================================
+       3. FULL-SCREEN 3D GALAXY CRYSTAL PORTAL COVER
+       ===================================================================== */
+    .cover-galaxy {
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 16px;
+      overflow-y: auto;
+      background: radial-gradient(circle at 50% 42%, rgba(24, 18, 9, 0.42) 0%, rgba(2, 2, 4, 0.90) 100%);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.15s ease;
+    }
+    .cover-galaxy.warping {
+      opacity: 0;
+      transform: scale(1.16);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-inner {
+      margin: auto;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      perspective: 1200px;
+    }
+
+    /* 3D Rotating Celestial Astrolabe Crest on Cover */
+    .astrolabe-3d {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin-bottom: 20px;
+      transform-style: preserve-3d;
+      display: grid;
+      place-items: center;
+    }
+    .astro-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(223, 182, 93, 0.62);
+      box-shadow: 0 0 22px rgba(223, 182, 93, 0.20), inset 0 0 16px rgba(223, 182, 93, 0.14);
+    }
+    .astro-ring-1 { animation: orbitA 12s linear infinite; }
+    .astro-ring-2 {
+      inset: 10px;
+      border-color: rgba(250, 234, 173, 0.48);
+      border-style: dashed;
+      animation: orbitB 16s linear infinite;
+    }
+    .astro-ring-3 {
+      inset: 22px;
+      border-color: rgba(184, 142, 88, 0.45);
+      animation: orbitC 9s linear infinite;
+    }
+    @keyframes orbitA { 0% { transform: rotateX(62deg) rotateY(15deg) rotateZ(0deg); } 100% { transform: rotateX(62deg) rotateY(15deg) rotateZ(360deg); } }
+    @keyframes orbitB { 0% { transform: rotateX(48deg) rotateY(-42deg) rotateZ(360deg); } 100% { transform: rotateX(48deg) rotateY(-42deg) rotateZ(0deg); } }
+    @keyframes orbitC { 0% { transform: rotateX(-55deg) rotateY(32deg) rotateZ(0deg); } 100% { transform: rotateX(-55deg) rotateY(32deg) rotateZ(360deg); } }
+
+    .astro-core {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(241, 207, 122, 0.26), rgba(8, 8, 12, 0.94));
+      border: 1px solid rgba(250, 234, 173, 0.65);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--star-bright);
+      box-shadow: 0 0 28px rgba(223, 182, 93, 0.30);
+      transform: translateZ(18px);
+    }
+
+    .cover-tag {
+      font-family: var(--font-serif);
+      font-size: 10.5px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--nebula-cyan);
+      margin-bottom: 10px;
+    }
+    .cover-couple {
+      font-family: var(--font-script);
+      font-size: clamp(3.1rem, 10vw, 4.4rem);
+      font-weight: 400;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #fce8ab 55%, #d6a444 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(157, 123, 255, 0.35));
+      margin-bottom: 8px;
+    }
+    .cover-date {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.28em;
+      color: var(--star-bright);
+      margin-bottom: 22px;
+    }
+    .cover-guest-box {
+      width: 100%;
+      max-width: 340px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: rgba(8, 8, 11, 0.82);
+      border: 1px solid var(--border-cosmic);
+      backdrop-filter: blur(14px);
+      margin-bottom: 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+    }
+    .cover-guest-lbl { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .cover-guest-name { font-family: var(--font-editorial); font-size: 1.42rem; font-weight: 600; color: #ffffff; }
+
+    /* Luminous Starlight Pill Buttons */
+    .btn-star {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 244, 204, 0.72);
+      background: linear-gradient(135deg, #fff1b8 0%, #e4bc62 52%, #b4842b 100%);
+      color: #070a1c;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(241, 207, 122, 0.32), 0 0 24px rgba(223, 182, 93, 0.18);
+      transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-star:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow: 0 16px 40px rgba(241, 207, 122, 0.45);
+    }
+    .btn-cosmic-ghost {
+      background: rgba(10, 10, 14, 0.78);
+      color: var(--star-bright);
+      border: 1px solid var(--border-cosmic);
+      box-shadow: none;
+    }
+    .btn-cosmic-ghost:hover {
+      background: rgba(223, 182, 93, 0.16);
+      border-color: var(--star-bright);
+    }
+
+    /* =====================================================================
+       4. MAIN RESPONSIVE LAYOUT & 3D COSMIC GLASS CARDS
+       ===================================================================== */
+    .main-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px calc(116px + env(safe-area-inset-bottom, 0px));
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    body.explore-3d .main-wrap {
+      opacity: 0.06;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+
+    .sec {
+      padding: 72px 0 24px;
+      text-align: center;
+    }
+
+    .sec-head {
+      margin-bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sec-kicker {
+      font-family: var(--font-serif);
+      font-size: 10.5px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--nebula-cyan);
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-family: var(--font-script);
+      font-size: clamp(2.7rem, 7vw, 3.9rem);
+      font-weight: 400;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 0%, #fae4a2 72%, #d4a03e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .sec-rule {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--star-gold);
+      font-size: 13px;
+      opacity: 0.8;
+    }
+    .sec-rule::before, .sec-rule::after {
+      content: "";
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--nebula-cyan), var(--star-gold), transparent);
+    }
+
+    .cosmic-card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-cosmic);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow-cosmic), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.24s ease-out, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .cosmic-card:hover { border-color: var(--border-gold); }
+    .cosmic-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 25%), rgba(241, 207, 122, 0.14) 0%, rgba(223, 182, 93, 0.05) 35%, transparent 64%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .cosmic-card:hover::before { opacity: 1; }
+    .z-lift { transform: translateZ(24px); }
+
+    .unfold-3d {
+      opacity: 0;
+      transform: perspective(1100px) translateY(36px) rotateX(-11deg) scale(0.96);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .unfold-3d.in-view {
+      opacity: 1;
+      transform: perspective(1100px) translateY(0) rotateX(0deg) scale(1);
+    }
+
+    /* =====================================================================
+       5. HERO SECTION (2-COLUMN EDITORIAL ON LAPTOP/DESKTOP, STACKED ON MOBILE!)
+       ===================================================================== */
+    .hero-sec {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 0 36px;
+    }
+    .hero-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: center;
+      gap: 36px;
+      text-align: left;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 28px 28px;
+      border-radius: 26px;
+      background: radial-gradient(ellipse at 25% 35%, rgba(8, 8, 12, 0.72) 0%, rgba(5, 5, 8, 0.42) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(223, 182, 93, 0.20);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.45);
+    }
+    .hero-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-gold);
+      background: rgba(8, 8, 12, 0.82);
+      font-family: var(--font-serif);
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--star-bright);
+      margin-bottom: 16px;
+    }
+    .hero-couple-name {
+      font-family: var(--font-script);
+      font-size: clamp(3.2rem, 7vw, 5rem);
+      font-weight: 400;
+      line-height: 1.04;
+      background: linear-gradient(180deg, #ffffff 0%, #fae3a2 58%, #cf9c3b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .hero-fullname-line {
+      font-family: var(--font-serif);
+      font-size: clamp(0.85rem, 1.5vw, 1rem);
+      letter-spacing: 0.2em;
+      color: var(--nebula-cyan);
+      margin-bottom: 18px;
+    }
+    .hero-quote {
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 1.12rem;
+      line-height: 1.72;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      max-width: 520px;
+    }
+    .hero-ref {
+      font-family: var(--font-serif);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--star-gold);
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-arch-card {
+      padding: 14px;
+      border-radius: 220px 220px 26px 26px;
+      max-width: 390px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hero-arch-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 208px 208px 18px 18px;
+      border: 1px solid rgba(241, 207, 122, 0.45);
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 26px; }
+      .hero-left { align-items: center; order: 2; }
+      .hero-arch-card { order: 1; max-width: 280px; }
+      .hero-actions { justify-content: center; }
+    }
+
+    /* =====================================================================
+       6. MEMPELAI, 3D COUNTDOWN, CALENDAR & ACARA
+       ===================================================================== */
+    .couple-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 22px;
+    }
+    @media (max-width: 780px) { .couple-grid { grid-template-columns: 1fr; gap: 12px; } }
+    .portrait-ring {
+      width: 158px;
+      height: 198px;
+      margin: 0 auto 18px;
+      border-radius: 90px 90px 20px 20px;
+      padding: 5px;
+      border: 1.5px solid var(--star-gold);
+      background: linear-gradient(180deg, rgba(223, 182, 93, 0.22), rgba(157, 123, 255, 0.16));
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(223, 182, 93, 0.16);
+    }
+    .portrait-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 84px 84px 15px 15px; }
+    .c-nick { font-family: var(--font-script); font-size: 2.6rem; color: var(--star-bright); line-height: 1.1; }
+    .c-full { font-family: var(--font-serif); font-size: 1.04rem; font-weight: 600; letter-spacing: 0.08em; margin: 6px 0 10px; }
+    .c-parents { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin-bottom: 16px; }
+    .c-amp { font-family: var(--font-script); font-size: 3.9rem; color: var(--star-gold); text-shadow: 0 0 24px rgba(241, 207, 122, 0.45); }
+
+    .countdown-3d {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 580px;
+      margin: 0 auto 28px;
+      perspective: 950px;
+    }
+    .cd-cube {
+      padding: 20px 8px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(22, 19, 14, 0.88), rgba(7, 7, 10, 0.94));
+      border: 1px solid var(--border-cosmic);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(246, 224, 158, 0.24);
+      transform: rotateX(7deg);
+      transition: transform 0.3s ease;
+    }
+    .cd-cube:hover { transform: rotateX(0deg) translateY(-4px); border-color: var(--star-gold); }
+    .cd-cube.flip { animation: cubeTick 0.45s ease; }
+    @keyframes cubeTick { 0% { transform: rotateX(0deg); } 45% { transform: rotateX(-25deg) scale(0.96); } 100% { transform: rotateX(7deg); } }
+    .cd-num { font-family: var(--font-serif); font-size: clamp(1.65rem, 4.5vw, 2.35rem); font-weight: 700; color: var(--star-bright); display: block; line-height: 1.1; }
+    .cd-lbl { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--nebula-cyan); margin-top: 4px; display: block; }
+
+    .date-cal-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 22px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) { .date-cal-grid { grid-template-columns: 1fr; } }
+
+    .cal-title { font-family: var(--font-script); font-size: 2.35rem; color: var(--star-bright); margin-bottom: 12px; }
+    .cal-head, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-head span { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--nebula-cyan); padding-bottom: 8px; border-bottom: 1px solid var(--border-cosmic); margin-bottom: 6px; }
+    .cal-cell { height: 36px; display: grid; place-items: center; font-size: 13px; color: var(--text-muted); border-radius: 50%; }
+    .cal-cell.is-day29 {
+      color: #070a1c; font-weight: 800;
+      background: linear-gradient(135deg, #fff4cc 0%, #e4bc62 100%);
+      box-shadow: 0 0 24px rgba(241, 207, 122, 0.8), 0 0 42px rgba(223, 182, 93, 0.45);
+    }
+
+    .events-stack { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .ev-badge {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      border: 1px solid var(--border-gold); background: rgba(241, 207, 122, 0.14);
+      font-family: var(--font-serif); font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--star-bright); margin-bottom: 10px;
+    }
+    .ev-time { font-size: 13.5px; font-weight: 700; color: var(--nebula-cyan); margin-bottom: 6px; }
+    .ev-venue { font-family: var(--font-editorial); font-size: 1.42rem; font-weight: 600; color: #ffffff; margin-bottom: 5px; }
+    .ev-addr { font-size: 13px; line-height: 1.6; color: var(--text-muted); margin-bottom: 14px; }
+
+    .map-box { border-radius: 22px; overflow: hidden; height: 280px; border: 1px solid var(--border-cosmic); margin-bottom: 24px; box-shadow: var(--shadow-cosmic); }
+    .map-box iframe { width: 100%; height: 100%; border: 0; }
+
+    .two-col-info { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; text-align: left; }
+    @media (max-width: 780px) { .two-col-info { grid-template-columns: 1fr; } }
+    .swatches { display: flex; gap: 12px; justify-content: center; margin: 16px 0; }
+    .swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 1.5px; background: linear-gradient(180deg, transparent, var(--nebula-cyan), var(--star-gold), transparent); }
+    .tl-row { position: relative; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-cosmic); margin-bottom: 10px; }
+    .tl-row::before { content: ""; position: absolute; left: -21px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--nebula-cyan); box-shadow: 0 0 14px var(--nebula-cyan); }
+    .tl-time { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--star-gold); }
+    .tl-title { font-family: var(--font-editorial); font-size: 1.18rem; font-weight: 600; color: #fff; }
+    .tl-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+
+    /* =====================================================================
+       7. MEGA PHOTO GALLERY (14 PHOTOS: 3D ORBITAL MODE + FULL BENTO GRID!)
+       ===================================================================== */
+    .gal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .gal-tab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-cosmic);
+      background: rgba(10, 10, 13, 0.72);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .gal-tab:hover { border-color: var(--nebula-cyan); color: #ffffff; }
+    .gal-tab.active {
+      background: linear-gradient(135deg, #fff1b8, #d8ae53);
+      color: #070a1c;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Mode 1: True 3D Orbital Photo Stage */
+    .orbital-stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      perspective: 1300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+    }
+    .orbital-stage:active { cursor: grabbing; }
+    .orbital-ring {
+      position: relative;
+      width: 224px;
+      height: 300px;
+      transform-style: preserve-3d;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .orbital-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(241, 207, 122, 0.58);
+      background: #070a1c;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.72), 0 0 22px rgba(223, 182, 93, 0.14);
+      cursor: pointer;
+      transition: opacity 0.45s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+    }
+    .orbital-card.is-front { border-color: #fff4cc; box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8), 0 0 32px rgba(241, 207, 122, 0.35); }
+    .orbital-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .orbital-cap {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px 12px 11px;
+      background: linear-gradient(180deg, transparent, rgba(4, 6, 18, 0.92));
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--star-bright);
+    }
+    .orbital-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .c-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--border-cosmic);
+      background: rgba(10, 10, 13, 0.85); color: var(--star-bright);
+      display: grid; place-items: center; cursor: pointer; transition: all 0.25s ease;
+    }
+    .c-btn:hover { background: var(--star-gold); color: #070a1c; }
+    .gal-counter { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: var(--nebula-cyan); min-width: 68px; }
+
+    /* Mode 2: Full 14-Photo Responsive Bento Grid (2 col HP -> 3 col Tablet -> 4 col Desktop!) */
+    .gal-bento-wrap { display: none; }
+    .gal-bento-wrap.active { display: block; }
+    .orbital-wrap.hidden { display: none; }
+
+    .gal-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .filter-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-cosmic);
+      background: rgba(10, 10, 13, 0.62);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: rgba(223, 182, 93, 0.22);
+      border-color: var(--nebula-cyan);
+      color: #ffffff;
+    }
+
+    .gal-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 960px) { .gal-bento-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 580px) { .gal-bento-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } }
+
+    .bento-tile {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-cosmic);
+      background: #070a1c;
+      cursor: pointer;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.38s ease;
+    }
+    @media (min-width: 961px) {
+      .bento-tile.featured-wide { grid-column: span 2; aspect-ratio: 16 / 10.4; }
+    }
+    .bento-tile:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: var(--star-gold);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(223, 182, 93, 0.22);
+    }
+    .bento-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .bento-tile:hover img { transform: scale(1.08); }
+    .bento-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 28px 12px 10px;
+      background: linear-gradient(180deg, transparent, rgba(4, 6, 18, 0.90));
+      text-align: left;
+    }
+    .bento-cat { font-size: 9.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--nebula-cyan); }
+    .bento-cap { font-family: var(--font-editorial); font-size: 0.96rem; color: #ffffff; }
+
+    /* =====================================================================
+       8. LOVE STORY, 3D FLIPPABLE GIFT CARDS & WISHES/RSVP
+       ===================================================================== */
+    .story-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; text-align: left; }
+    @media (max-width: 820px) { .story-grid { grid-template-columns: 1fr; } }
+    .story-card { padding: 0; overflow: hidden; }
+    .story-card img { width: 100%; height: 180px; object-fit: cover; border-bottom: 1px solid var(--border-cosmic); }
+    .story-body { padding: 20px; }
+    .story-yr { font-family: var(--font-serif); font-size: 10px; letter-spacing: 0.2em; color: var(--nebula-cyan); text-transform: uppercase; margin-bottom: 4px; }
+    .story-h { font-family: var(--font-script); font-size: 2rem; color: var(--star-bright); line-height: 1.1; margin-bottom: 8px; }
+    .story-p { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+
+    .gift-3d-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 780px; margin: 0 auto 22px; }
+    @media (max-width: 720px) { .gift-3d-grid { grid-template-columns: 1fr; } }
+    .flip-scene { height: 222px; perspective: 1100px; cursor: pointer; }
+    .flip-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+    .flip-scene.flipped .flip-card { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0; border-radius: 20px; padding: 22px;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      border: 1.5px solid var(--border-gold);
+      display: flex; flex-direction: column; justify-content: space-between; text-align: left;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55);
+    }
+    .flip-front { background: linear-gradient(135deg, #1a1711 0%, #09090c 55%, #261e12 100%); }
+    .flip-scene:nth-child(2) .flip-front { background: linear-gradient(135deg, #241d13 0%, #0b0a0e 55%, #191612 100%); }
+    .flip-back { background: linear-gradient(145deg, #fffaf0 0%, #ece2ce 100%); color: #0b1026; transform: rotateY(180deg); align-items: center; justify-content: center; text-align: center; gap: 10px; }
+    .chip-gold { width: 42px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #fff2be 0%, #c89a3e 100%); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-bank { font-family: var(--font-serif); font-size: 14px; font-weight: 700; letter-spacing: 0.16em; color: var(--star-bright); }
+    .card-num { font-size: 1.24rem; font-weight: 700; letter-spacing: 0.12em; color: #ffffff; }
+    .card-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .card-holder { font-size: 12.5px; color: rgba(255, 255, 255, 0.85); }
+    .flip-hint { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--nebula-cyan); padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(223, 182, 93, 0.45); }
+
+    .gift-extra { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: 1.3fr auto; align-items: center; gap: 18px; text-align: left; }
+    @media (max-width: 680px) { .gift-extra { grid-template-columns: 1fr; text-align: center; } }
+
+    .rsvp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 540px; margin: 0 auto 22px; }
+    .stat-pill { padding: 14px 10px; border-radius: 16px; background: rgba(10, 10, 13, 0.72); border: 1px solid var(--border-cosmic); }
+    .stat-num { font-family: var(--font-serif); font-size: 1.55rem; font-weight: 700; color: var(--star-bright); }
+    .stat-lbl { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+
+    .wishes-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; text-align: left; }
+    @media (max-width: 780px) { .wishes-grid { grid-template-columns: 1fr; } }
+    .f-stack { display: flex; flex-direction: column; gap: 11px; }
+    .f-input, .f-select, .f-textarea {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      border: 1px solid var(--border-cosmic); background: rgba(255, 255, 255, 0.06);
+      color: #ffffff; font-size: 13.5px; outline: none;
+    }
+    .f-input:focus, .f-select:focus, .f-textarea:focus { border-color: var(--nebula-cyan); }
+    .f-select option { background: #070a1c; color: #ffffff; }
+    .f-textarea { min-height: 98px; resize: vertical; }
+    .f-area-wrap { position: relative; }
+    .magic-btn {
+      position: absolute; right: 10px; bottom: 10px; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border-gold); background: rgba(241, 207, 122, 0.22);
+      color: var(--star-bright); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .magic-btn:hover { background: var(--star-gold); color: #070a1c; }
+    .wish-feed { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .wish-item { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(223, 182, 93, 0.22); }
+    .wish-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .wish-name { font-size: 13.5px; font-weight: 700; color: var(--star-bright); }
+    .wish-tag { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(223, 182, 93, 0.18); color: var(--nebula-cyan); }
+    .wish-body { font-size: 13px; line-height: 1.55; color: var(--text-main); margin-bottom: 5px; }
+    .wish-time { font-size: 11px; color: var(--text-muted); }
+
+    /* =====================================================================
+       9. FLOATING CONTROLS: 3D EXPLORE TOGGLE, NAV DOCK, AUDIO & LIGHTBOX
+       ===================================================================== */
+    .explore-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 620;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-cosmic);
+      background: rgba(8, 8, 11, 0.80);
+      backdrop-filter: blur(12px);
+      color: var(--nebula-cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    }
+    .explore-btn.show { display: inline-flex; }
+    body.explore-3d .explore-btn {
+      background: linear-gradient(135deg, #fff1b8, #d8ae53);
+      color: #070a1c;
+      border-color: transparent;
+    }
+
+    .explore-banner {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 620;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(8, 8, 11, 0.88);
+      border: 1px solid var(--nebula-cyan);
+      color: #ffffff;
+      font-size: 12px;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+    }
+    body.explore-3d .explore-banner { display: block; }
+
+    .nav-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(7, 7, 10, 0.90);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-cosmic);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+      max-width: calc(100vw - 20px);
+    }
+    .dock-link {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 12px; border-radius: 999px; color: var(--text-muted);
+      text-decoration: none; font-size: 10px; font-weight: 600; transition: all 0.25s ease;
+    }
+    .dock-link:hover, .dock-link.active { background: rgba(223, 182, 93, 0.18); color: var(--star-bright); }
+
+    .music-fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      z-index: 520;
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1.5px solid var(--border-gold);
+      background: rgba(8, 8, 11, 0.88); color: var(--star-bright);
+      backdrop-filter: blur(10px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;
+    }
+    .eq-b { width: 3px; height: 9px; border-radius: 99px; background: var(--star-bright); }
+    .music-fab.playing .eq-b { animation: eq 0.9s ease-in-out infinite; }
+    .music-fab.playing .eq-b:nth-child(2) { animation-delay: 0.18s; }
+    .music-fab.playing .eq-b:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes eq { 0%, 100% { height: 6px; } 50% { height: 20px; } }
+
+    /* Fullscreen Lightbox with Prev / Next / Counter */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 1200; background: rgba(2, 4, 12, 0.94);
+      backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 58px 18px 26px; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .lightbox.open { opacity: 1; visibility: visible; }
+    .lb-stage { position: relative; display: flex; align-items: center; justify-content: center; max-width: 92vw; max-height: 76vh; }
+    .lb-stage img { max-width: 88vw; max-height: 74vh; border-radius: 16px; border: 2px solid var(--star-gold); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75); }
+    .lb-close {
+      position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid var(--star-gold); background: rgba(8, 8, 11, 0.9); color: var(--star-bright); font-size: 22px; cursor: pointer;
+    }
+    .lb-nav-row { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+    .lb-caption { font-family: var(--font-editorial); font-style: italic; font-size: 1.08rem; color: var(--star-bright); margin-top: 10px; text-align: center; }
+
+    .toast {
+      position: fixed; left: 50%; top: 18px; transform: translateX(-50%) translateY(-16px); z-index: 1300;
+      padding: 10px 20px; border-radius: 999px; background: rgba(7, 7, 10, 0.96);
+      border: 1px solid var(--nebula-cyan); color: var(--star-bright); font-size: 12.5px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.3s ease; max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =====================================================================
+       10. MOBILE & SHORT-SCREEN POLISH
+       ===================================================================== */
+    @media (max-width: 540px) {
+      .main-wrap { padding: 0 12px calc(108px + env(safe-area-inset-bottom, 0px)); }
+      .sec { padding: 52px 0 18px; }
+      .cosmic-card { padding: 24px 16px; border-radius: 20px; }
+      .dock-link { padding: 6px 8px; font-size: 9px; }
+      .orbital-stage { height: 335px; }
+      .orbital-ring { width: 188px; height: 252px; }
+      .countdown-3d { gap: 8px; }
+      .music-fab { width: 40px; height: 40px; right: 12px; }
+      .explore-btn { top: 10px; right: 10px; padding: 7px 12px; font-size: 10px; }
+    }
+    @media (max-height: 680px) {
+      .astrolabe-3d { width: 112px; height: 112px; margin-bottom: 12px; }
+      .astro-core { width: 56px; height: 56px; font-size: 1rem; }
+      .cover-date { margin-bottom: 12px; }
+      .cover-guest-box { padding: 10px 16px; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body class="locked">
+
+  <!-- REALISTIC PBR WEBGL 3D GALAXY CANVAS -->
+  <canvas id="galaxy-webgl" aria-hidden="true"></canvas>
+  <div class="cosmic-vignette" aria-hidden="true"></div>
+
+  <!-- Interactive 3D Galaxy Orbit Toggle -->
+  <button type="button" id="explore-btn" class="explore-btn" title="Putar & jelajahi Galaxy 3D 360°">✦ Jelajah 3D</button>
+  <div class="explore-banner">Geser layar untuk memutar Galaksi &amp; Cincin Berlian 3D • Klik tombol di atas untuk kembali</div>
+
+  <!-- FULL-SCREEN 3D GALAXY COVER -->
+  <div id="cover-galaxy" class="cover-galaxy">
+    <div class="cover-inner">
+      <div class="astrolabe-3d" aria-hidden="true">
+        <div class="astro-ring astro-ring-1"></div>
+        <div class="astro-ring astro-ring-2"></div>
+        <div class="astro-ring astro-ring-3"></div>
+        <div class="astro-core">F&amp;R</div>
+      </div>
+
+      <p class="cover-tag">✦ Written In The Stars ✦</p>
+      <h1 class="cover-couple" data-bind="coupleShort">Fadlan &amp; Rahma</h1>
+      <p class="cover-date" data-bind="eventDateDisplay">Sabtu, 29 Mei 2027</p>
+
+      <div class="cover-guest-box">
+        <div class="cover-guest-lbl">Kepada Yth. Bapak/Ibu/Saudara/i</div>
+        <div class="cover-guest-name" id="guest-name-display">Tamu Undangan Terhormat</div>
+      </div>
+
+      <button type="button" id="open-galaxy-btn" class="btn-star">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Buka Undangan Galaxy
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MAIN SCROLLABLE GALAXY EXPERIENCE (ADAPTIVE MOBILE + LAPTOP/DESKTOP)
+       ======================================================================= -->
+  <main class="main-wrap">
+
+    <!-- 1. HERO (2-Column Editorial on Laptop/Desktop, Stacked on Mobile) -->
+    <section class="hero-sec" id="home">
+      <div class="hero-grid">
+        <div class="hero-left">
+          <span class="hero-pill-tag">✦ The Wedding Celebration • 29 Mei 2027</span>
+          <h2 class="hero-couple-name" data-bind="coupleShort">Fadlan &amp; Rahma</h2>
+          <p class="hero-fullname-line" data-bind="coupleFullLine">MAULANA FADLAN &amp; RAHMA SUSVITASARI</p>
+          <p class="hero-quote" data-bind="quoteText"></p>
+          <p class="hero-ref" data-bind="quoteRef"></p>
+          <div class="hero-actions">
+            <a href="#acara" class="btn-star">Lihat Jadwal Acara</a>
+            <a href="#galeri" class="btn-star btn-cosmic-ghost">Galeri Foto</a>
+          </div>
+        </div>
+
+        <div class="cosmic-card hero-arch-card tilt-3d">
+          <img id="hero-img" alt="Maulana Fadlan & Rahma Susvitasari" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MEMPELAI -->
+    <section class="sec unfold-3d" id="mempelai">
+      <div class="sec-head">
+        <span class="sec-kicker">Bismillahirrahmanirrahim</span>
+        <h2 class="sec-title">Mempelai</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+
+      <p class="hero-quote" style="margin:0 auto 28px;text-align:center;" data-bind="openingGreeting"></p>
+
+      <div class="couple-grid">
+        <article class="cosmic-card tilt-3d">
+          <div class="portrait-ring z-lift"><img id="groom-img" alt="Maulana Fadlan" /></div>
+          <div class="c-nick z-lift" data-bind="groomNick">Fadlan</div>
+          <h3 class="c-full z-lift" data-bind="groomFull">Maulana Fadlan</h3>
+          <p class="c-parents z-lift" data-bind="groomParents"></p>
+          <a id="groom-ig" class="btn-star btn-cosmic-ghost z-lift" style="padding:8px 18px;font-size:11px;" href="#" target="_blank" rel="noopener">@maulana.fadlan</a>
+        </article>
+
+        <div class="c-amp" aria-hidden="true">&amp;</div>
+
+        <article class="cosmic-card tilt-3d">
+          <div class="portrait-ring z-lift"><img id="bride-img" alt="Rahma Susvitasari" /></div>
+          <div class="c-nick z-lift" data-bind="brideNick">Rahma</div>
+          <h3 class="c-full z-lift" data-bind="brideFull">Rahma Susvitasari</h3>
+          <p class="c-parents z-lift" data-bind="brideParents"></p>
+          <a id="bride-ig" class="btn-star btn-cosmic-ghost z-lift" style="padding:8px 18px;font-size:11px;" href="#" target="_blank" rel="noopener">@rahma.susvitasari</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. SAVE THE DATE, 3D COUNTDOWN, CALENDAR & ACARA -->
+    <section class="sec unfold-3d" id="acara">
+      <div class="sec-head">
+        <span class="sec-kicker">Save The Date • Sabtu, 29 Mei 2027</span>
+        <h2 class="sec-title">Waktu &amp; Lokasi</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+
+      <div class="countdown-3d" aria-live="polite">
+        <div class="cd-cube"><span class="cd-num" id="cd-d">00</span><span class="cd-lbl">Hari</span></div>
+        <div class="cd-cube"><span class="cd-num" id="cd-h">00</span><span class="cd-lbl">Jam</span></div>
+        <div class="cd-cube"><span class="cd-num" id="cd-m">00</span><span class="cd-lbl">Menit</span></div>
+        <div class="cd-cube" id="cd-sec-cube"><span class="cd-num" id="cd-s">00</span><span class="cd-lbl">Detik</span></div>
+      </div>
+
+      <div class="date-cal-grid">
+        <div class="cosmic-card tilt-3d" style="display:flex;flex-direction:column;justify-content:center;">
+          <div class="cal-title z-lift">Mei 2027</div>
+          <div class="cal-head">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+          <div style="margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+            <a id="gcal-btn" class="btn-star" style="padding:10px 20px;font-size:11px;" href="#" target="_blank" rel="noopener">Simpan ke Kalender</a>
+            <a href="#ucapan" class="btn-star btn-cosmic-ghost" style="padding:10px 20px;font-size:11px;">RSVP Sekarang</a>
+          </div>
+        </div>
+
+        <div class="events-stack">
+          <article class="cosmic-card tilt-3d" style="padding:24px 22px;">
+            <span class="ev-badge z-lift" data-bind="akadTitle">Akad Nikah</span>
+            <div class="ev-time z-lift" data-bind="akadTime">Sabtu, 29 Mei 2027 • 08.00 – 10.00 WIB</div>
+            <h3 class="ev-venue z-lift" data-bind="akadVenue">Masjid Agung Al-Azhar</h3>
+            <p class="ev-addr z-lift" data-bind="akadAddress"></p>
+            <a id="akad-map" class="btn-star btn-cosmic-ghost z-lift" style="padding:8px 18px;font-size:11px;" href="#" target="_blank" rel="noopener">Petunjuk Arah</a>
+          </article>
+
+          <article class="cosmic-card tilt-3d" style="padding:24px 22px;">
+            <span class="ev-badge z-lift" data-bind="resepsiTitle">Resepsi Pernikahan</span>
+            <div class="ev-time z-lift" data-bind="resepsiTime">Sabtu, 29 Mei 2027 • 11.00 – 15.00 WIB</div>
+            <h3 class="ev-venue z-lift" data-bind="resepsiVenue">Grand Ballroom Harmoni</h3>
+            <p class="ev-addr z-lift" data-bind="resepsiAddress"></p>
+            <a id="resepsi-map" class="btn-star btn-cosmic-ghost z-lift" style="padding:8px 18px;font-size:11px;" href="#" target="_blank" rel="noopener">Petunjuk Arah</a>
+          </article>
+        </div>
+      </div>
+
+      <div class="map-box">
+        <iframe id="maps-iframe" title="Peta Lokasi Pernikahan" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+
+      <div id="live-card" class="cosmic-card" style="padding:24px;margin-bottom:24px;">
+        <span class="ev-badge">Live Streaming</span>
+        <p class="ev-addr" style="max-width:580px;margin:0 auto 14px;" data-bind="liveNote"></p>
+        <a id="live-btn" class="btn-star btn-cosmic-ghost" style="padding:10px 22px;font-size:11.5px;" href="#" target="_blank" rel="noopener">Tonton Live Streaming</a>
+      </div>
+
+      <div class="two-col-info">
+        <div class="cosmic-card" style="text-align:center;">
+          <span class="ev-badge">Dress Code</span>
+          <h3 class="ev-venue" data-bind="dressCodeTitle">Busana Pesta / Batik Elegan</h3>
+          <div class="swatches">
+            <span class="swatch" style="background:#08080a;" title="Obsidian Black"></span>
+            <span class="swatch" style="background:#dfb65d;" title="Royal Gold"></span>
+            <span class="swatch" style="background:#f5ebd6;" title="Champagne Ivory"></span>
+            <span class="swatch" style="background:#594426;" title="Antique Bronze"></span>
+          </div>
+          <p class="ev-addr" style="margin-bottom:0;" data-bind="dressCodeNote"></p>
+        </div>
+
+        <div class="cosmic-card">
+          <div style="text-align:center;margin-bottom:14px;"><span class="ev-badge" style="margin-bottom:0;">Susunan Acara</span></div>
+          <div class="timeline" id="rundown-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MEGA PHOTO GALLERY (3D ORBITAL + FULL BENTO GRID!) -->
+    <section class="sec unfold-3d" id="galeri">
+      <div class="sec-head">
+        <span class="sec-kicker">Momen Bahagia • 3D Orbital &amp; Galeri Lengkap</span>
+        <h2 class="sec-title">Galeri Foto</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+
+      <div class="gal-toolbar" role="tablist" aria-label="Mode Tampilan Galeri">
+        <button type="button" class="gal-tab active" id="tab-3d" role="tab" aria-selected="true">◈ Mode 3D Orbital</button>
+        <button type="button" class="gal-tab" id="tab-grid" role="tab" aria-selected="false">▦ Lihat Semua Foto</button>
+      </div>
+
+      <!-- Mode A: 3D Orbital Carousel -->
+      <div id="orbital-wrap" class="orbital-wrap">
+        <div class="orbital-stage" id="orbital-stage" aria-label="Galeri Foto 3D, geser untuk memutar">
+          <div class="orbital-ring" id="orbital-ring"></div>
+        </div>
+        <div class="orbital-controls">
+          <button type="button" class="c-btn" id="gal-prev" aria-label="Foto sebelumnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="gal-counter" id="gal-counter">1 / 14</span>
+          <button type="button" class="gal-tab active" id="gal-auto">Auto 3D: ON</button>
+          <button type="button" class="c-btn" id="gal-next" aria-label="Foto berikutnya">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode B: Full 14-Photo Responsive Bento Grid + Category Filter -->
+      <div id="bento-wrap" class="gal-bento-wrap">
+        <div class="gal-filter-row" id="gal-filter-row"></div>
+        <div class="gal-bento-grid" id="gal-bento-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. LOVE STORY -->
+    <section class="sec unfold-3d" id="kisah">
+      <div class="sec-head">
+        <span class="sec-kicker">Written In The Cosmos</span>
+        <h2 class="sec-title">Kisah Cinta</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+      <div class="story-grid" id="story-grid"></div>
+    </section>
+
+    <!-- 6. 3D FLIPPABLE WEDDING GIFT CARDS + QRIS + ALAMAT -->
+    <section class="sec unfold-3d" id="hadiah">
+      <div class="sec-head">
+        <span class="sec-kicker">Tanda Kasih • Klik Kartu untuk Putar 3D</span>
+        <h2 class="sec-title">Kotak Hadiah 3D</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+
+      <p class="hero-quote" style="margin:0 auto 26px;text-align:center;">
+        Doa restu Bapak/Ibu/Saudara/i adalah karunia terindah bagi kami. Namun jika berkenan mengirimkan tanda kasih, klik kartu di bawah ini untuk memutar sisi belakang 3D dan menyalin nomor rekening.
+      </p>
+
+      <div class="gift-3d-grid" id="gift-3d-grid"></div>
+
+      <div class="cosmic-card gift-extra">
+        <div>
+          <span class="ev-badge" style="margin-bottom:8px;">Alamat Kirim Kado &amp; QRIS</span>
+          <p class="ev-addr" id="gift-addr-text" style="margin-bottom:14px;"></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:inherit;">
+            <button type="button" id="copy-addr-btn" class="btn-star btn-cosmic-ghost" style="padding:9px 18px;font-size:11px;">Salin Alamat</button>
+            <button type="button" id="save-qr-btn" class="btn-star btn-cosmic-ghost" style="padding:9px 18px;font-size:11px;">Simpan QRIS</button>
+            <a id="confirm-gift-wa" class="btn-star" style="padding:9px 18px;font-size:11px;" href="#" target="_blank" rel="noopener">Konfirmasi WA</a>
+          </div>
+        </div>
+        <div style="background:#ffffff;padding:10px;border-radius:14px;display:inline-block;margin:0 auto;">
+          <canvas id="qr-canvas" width="128" height="128" aria-label="Kode QRIS"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RSVP & BUKU TAMU -->
+    <section class="sec unfold-3d" id="ucapan">
+      <div class="sec-head">
+        <span class="sec-kicker">RSVP &amp; Guestbook</span>
+        <h2 class="sec-title">Ucapan &amp; Doa</h2>
+        <div class="sec-rule">✦</div>
+      </div>
+
+      <div class="rsvp-stats">
+        <div class="stat-pill"><div class="stat-num" id="stat-hadir">0</div><div class="stat-lbl">Hadir</div></div>
+        <div class="stat-pill"><div class="stat-num" id="stat-ragu">0</div><div class="stat-lbl">Menyesuaikan</div></div>
+        <div class="stat-pill"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Ucapan</div></div>
+      </div>
+
+      <div class="wishes-grid">
+        <form class="cosmic-card f-stack" id="wish-form">
+          <input type="text" id="w-name" class="f-input" placeholder="Nama Lengkap Anda" required maxlength="60" />
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;">
+            <select id="w-status" class="f-select" aria-label="Status Kehadiran">
+              <option value="Hadir">InsyaAllah Hadir</option>
+              <option value="Menyesuaikan">Masih Menyesuaikan</option>
+              <option value="Doa dari Jauh">Berhalangan / Doa</option>
+            </select>
+            <select id="w-guests" class="f-select" aria-label="Jumlah Tamu">
+              <option value="1 Orang">1 Orang</option>
+              <option value="2 Orang" selected>2 Orang</option>
+              <option value="3 Orang">3 Orang</option>
+              <option value="4 Orang">4 Orang</option>
+            </select>
+          </div>
+          <div class="f-area-wrap">
+            <textarea id="w-msg" class="f-textarea" placeholder="Tulis doa dan ucapan terbaik untuk Fadlan & Rahma..." required maxlength="380"></textarea>
+            <button type="button" id="magic-btn" class="magic-btn">🪄 Saran Ucapan</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="submit" class="btn-star" style="padding:12px 10px;font-size:11.5px;">Kirim Ucapan</button>
+            <button type="button" id="wa-rsvp-btn" class="btn-star btn-cosmic-ghost" style="padding:12px 10px;font-size:11.5px;">RSVP via WA</button>
+          </div>
+        </form>
+
+        <div class="cosmic-card">
+          <div class="wish-feed" id="wish-feed" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer class="sec unfold-3d" style="padding-bottom:14px;">
+      <div class="cosmic-card" style="max-width:640px;margin:0 auto;">
+        <p class="hero-quote" style="margin:0 auto 14px;text-align:center;">
+          Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.
+        </p>
+        <div class="sec-title" style="font-size:3rem;margin-bottom:6px;" data-bind="coupleShort">Fadlan &amp; Rahma</div>
+        <p style="font-family:var(--font-serif);font-size:11px;letter-spacing:0.22em;color:var(--nebula-cyan);margin-bottom:12px;" data-bind="coupleFullLine">MAULANA FADLAN &amp; RAHMA SUSVITASARI</p>
+        <p style="font-size:11.5px;color:var(--text-muted);">Sabtu, 29 Mei 2027 • ♡ <a href="https://maulana.cv" target="_blank" rel="noopener" style="color:var(--star-bright);text-decoration:none;font-weight:600;">maulana.cv</a></p>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating Bottom Glass Nav Dock -->
+  <nav class="nav-dock" aria-label="Navigasi Undangan">
+    <a class="dock-link active" href="#home"><span>✦</span>Home</a>
+    <a class="dock-link" href="#mempelai"><span>♡</span>Mempelai</a>
+    <a class="dock-link" href="#acara"><span>📅</span>Acara</a>
+    <a class="dock-link" href="#galeri"><span>◈</span>Galeri</a>
+    <a class="dock-link" href="#hadiah"><span>🎁</span>Hadiah</a>
+    <a class="dock-link" href="#ucapan"><span>✎</span>Ucapan</a>
+  </nav>
+
+  <!-- Floating Audio Equalizer -->
+  <button type="button" id="music-fab" class="music-fab" aria-label="Putar atau jeda musik" title="Putar / Jeda Musik">
+    <span class="eq-b"></span><span class="eq-b"></span><span class="eq-b"></span>
+  </button>
+  <audio id="bg-audio" loop preload="none"></audio>
+
+  <!-- Fullscreen Lightbox Viewer (With Prev/Next/Counter/Caption!) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau Foto Galeri">
+    <button type="button" id="lb-close" class="lb-close" aria-label="Tutup">&times;</button>
+    <div class="lb-stage">
+      <img id="lb-img" alt="Foto Galeri" />
+    </div>
+    <p class="lb-caption" id="lb-caption"></p>
+    <div class="lb-nav-row">
+      <button type="button" class="c-btn" id="lb-prev" aria-label="Foto sebelumnya">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="gal-counter" id="lb-counter">1 / 14</span>
+      <button type="button" class="c-btn" id="lb-next" aria-label="Foto berikutnya">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       ★ KONFIGURASI UNDANGAN GALAXY 3D (EDIT SEMUA DATA DI SINI) ★
+       ===================================================================== */
+    const WEDDING_CONFIG = {
+      whatsappNumber: '6281234567890',
+      musicUrl: '', // Kosongkan "" untuk melodi harpa & pad kosmik bawaan
+
+      eventISO: '2027-05-29T08:00:00+07:00',
+      eventDateDisplay: 'Sabtu, 29 Mei 2027',
+
+      groom: {
+        nickname: 'Fadlan',
+        fullName: 'Maulana Fadlan',
+        parents: 'Putra pertama dari Bapak H. Ahmad Maulana & Ibu Hj. Siti Rahmawati',
+        instagram: '@maulana.fadlan',
+        instagramUrl: 'https://maulana.cv',
+        photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80'
+      },
+      bride: {
+        nickname: 'Rahma',
+        fullName: 'Rahma Susvitasari',
+        parents: 'Putri kedua dari Bapak Drs. Hendra Wijaya & Ibu Rina Kusuma',
+        instagram: '@rahma.susvitasari',
+        instagramUrl: 'https://maulana.cv',
+        photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80'
+      },
+
+      quoteText: '“Dan di antara tanda-tanda kebesaran-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, serta Dia menjadikan di antaramu rasa kasih dan sayang.”',
+      quoteRef: '— QS. AR-RUM : 21 —',
+      openingGreeting: 'Assalamu’alaikum Warahmatullahi Wabarakatuh. Di bawah langit penuh rahmat Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan putra-putri kami:',
+
+      akad: {
+        title: 'Akad Nikah',
+        time: 'Sabtu, 29 Mei 2027 • 08.00 – 10.00 WIB',
+        venue: 'Masjid Agung Al-Azhar',
+        address: 'Jl. Sisingamangaraja, Kebayoran Baru, Jakarta Selatan',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Masjid+Agung+Al-Azhar+Jakarta'
+      },
+      resepsi: {
+        title: 'Resepsi Pernikahan',
+        time: 'Sabtu, 29 Mei 2027 • 11.00 – 15.00 WIB',
+        venue: 'Grand Ballroom Harmoni',
+        address: 'Jl. Kemang Raya No. 88, Jakarta Selatan',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Kemang+Jakarta+Selatan'
+      },
+      mapsEmbedUrl: 'https://maps.google.com/maps?q=Kemang%20Jakarta%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed',
+
+      showLiveStreaming: true,
+      liveStreamingUrl: 'https://youtube.com',
+      liveNote: 'Bagi kerabat yang berada di luar kota atau berhalangan hadir langsung, dapat menyaksikan prosesi akad nikah secara virtual melalui tautan berikut.',
+
+      dressCodeTitle: 'Busana Pesta / Batik Elegan',
+      dressCodeNote: 'Disarankan busana formal bernuansa Obsidian Black, Royal Gold, Champagne Ivory, atau Antique Bronze.',
+
+      rundown: [
+        { time: '08.00 – 09.30 WIB', title: 'Prosesi Akad Nikah', desc: 'Pembacaan ayat suci Al-Qur’an, ijab kabul, dan doa restu.' },
+        { time: '09.30 – 10.30 WIB', title: 'Sungkeman & Foto Keluarga', desc: 'Momen sungkeman bersama orang tua dan sesi foto inti.' },
+        { time: '11.00 – 13.00 WIB', title: 'Kirab Pengantin & Resepsi', desc: 'Penyambutan tamu undangan dan jamuan santap siang.' },
+        { time: '13.00 – 15.00 WIB', title: 'Ramah Tamah & Foto Bersama', desc: 'Sesi foto sahabat, kerabat, dan penutupan acara.' }
+      ],
+
+      heroPhoto: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=950&q=85',
+
+      // 14 FOTO GALERI LENGKAP (Ganti URL dengan foto pre-wedding asli Anda!)
+      gallery: [
+        { url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80', caption: 'Awal Perjalanan Selamanya', category: 'Pre-Wedding', wide: true },
+        { url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80', caption: 'Dua Hati dalam Satu Doa', category: 'Intimate' },
+        { url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80', caption: 'Tawa Hangat di Setiap Langkah', category: 'Outdoor' },
+        { url: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=900&q=80', caption: 'Menuju Sabtu, 29 Mei 2027', category: 'Pre-Wedding' },
+        { url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80', caption: 'Janji Suci di Bawah Bintang', category: 'Outdoor' },
+        { url: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80', caption: 'Cahaya Kasih & Keberkahan', category: 'Intimate' },
+        { url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80', caption: 'Genggaman Tangan Penuh Harap', category: 'Intimate' },
+        { url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80', caption: 'Senyum Menyambut Hari Baru', category: 'Pre-Wedding', wide: true },
+        { url: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80', caption: 'Langkah Seiring Tujuan', category: 'Outdoor' },
+        { url: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=900&q=80', caption: 'Momen Khidmat & Syahdu', category: 'Engagement' },
+        { url: 'https://images.unsplash.com/photo-1525772764200-be829a350797?auto=format&fit=crop&w=900&q=80', caption: 'Cincin Pengikat Janji', category: 'Engagement' },
+        { url: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80', caption: 'Tatapan Penuh Ketenteraman', category: 'Intimate' },
+        { url: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=900&q=80', caption: 'Detail Cinta Abadi', category: 'Engagement' },
+        { url: 'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?auto=format&fit=crop&w=900&q=80', caption: 'Bersama Menatap Masa Depan', category: 'Outdoor' }
+      ],
+
+      loveStory: [
+        { year: 'Orbit I • Pertemuan', title: 'Pertama Bertemu', desc: 'Seperti dua bintang yang akhirnya melintas di orbit yang sama, obrolan sederhana kami tumbuh menjadi rasa tenang yang tak tergantikan.', photo: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80' },
+        { year: 'Orbit II • Komitmen', title: 'Lamaran Keluarga', desc: 'Dengan doa dan restu kedua orang tua, kami memantapkan hati mengikat janji untuk membangun rumah tangga bersama.', photo: 'https://images.unsplash.com/photo-1591604466107-ec97de577aff?auto=format&fit=crop&w=800&q=80' },
+        { year: 'Orbit III • 29 Mei 2027', title: 'Selamanya Bersama', desc: 'InsyaAllah pada Sabtu, 29 Mei 2027, kami memulai babak kehidupan baru sebagai pasangan suami istri yang sakinah, mawaddah, warahmah.', photo: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80' }
+      ],
+
+      gifts: [
+        { bank: 'BANK BCA', number: '1234 5678 90', holder: 'Maulana Fadlan' },
+        { bank: 'BANK MANDIRI', number: '1320 0098 7654 3', holder: 'Rahma Susvitasari' }
+      ],
+      shippingAddress: 'Kediaman Maulana Fadlan & Rahma Susvitasari — Jl. Melati Indah No. 27, Jakarta Selatan (0812-3456-7890)',
+
+      initialWishes: [
+        { name: 'Rizky Pratama', status: 'Hadir', guests: '2 Orang', message: 'Tema galaxy 3D-nya realistis banget! Selamat menempuh hidup baru Fadlan & Rahma, semoga sakinah mawaddah warahmah.', time: 'Baru saja' },
+        { name: 'Aulia & Keluarga', status: 'Hadir', guests: '3 Orang', message: 'MasyaAllah, InsyaAllah kami hadir di Sabtu 29 Mei 2027 untuk mendoakan langsung!', time: '1 jam lalu' },
+        { name: 'Dimas Saputra', status: 'Menyesuaikan', guests: '1 Orang', message: 'Barakallahu lakuma wa baraka ‘alaikuma wa jama’a bainakuma fi khair untuk Fadlan & Rahma!', time: 'Kemarin' }
+      ]
+    };
+
+    const WISH_SUGGESTIONS = [
+      'Barakallahu lakuma wa baraka ‘alaikuma wa jama’a bainakuma fi khair. Semoga Fadlan & Rahma menjadi keluarga sakinah, mawaddah, warahmah.',
+      'Selamat menempuh hidup baru Maulana Fadlan & Rahma Susvitasari! Semoga cinta kalian bersinar abadi bagai bintang di langit.',
+      'Happy Wedding Fadlan & Rahma! Semoga langkah baru pada 29 Mei 2027 membawa ketenteraman, rezeki, dan kebahagiaan sepanjang masa.',
+      'Turut berbahagia untuk Fadlan & Rahma. Semoga selalu saling menjaga, menguatkan, dan menua bersama dalam berkah-Nya.'
+    ];
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    let opened = false;
+    let exploreMode = false;
+    let wishIdx = 0;
+    let musicOn = false;
+    let audioCtx = null;
+    let musicTimer = null;
+    let lbIndex = 0;
+
+    // 3D Camera & Interactive Orbit State
+    const camState = {
+      pointerX: 0,
+      pointerY: 0,
+      scrollProgress: 0,
+      targetZ: 9.8,
+      orbitYaw: 0,
+      orbitPitch: 0.12,
+      warpBoost: 0
+    };
+
+    function toast(msg) {
+      const el = $('#toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function attachFallback(img, label) {
+      img.addEventListener('error', () => {
+        if (img.dataset.fb) return;
+        img.dataset.fb = '1';
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a1610"/><stop offset="100%" stop-color="#070709"/></linearGradient></defs><rect width="600" height="760" fill="url(#g)"/><text x="300" y="375" text-anchor="middle" font-family="Georgia,serif" font-size="44" fill="#dfb65d">F &amp; R</text><text x="300" y="430" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#faeaad">${(label || '29 MEI 2027').toUpperCase()}</text></svg>`;
+        img.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      });
+    }
+    async function copyText(val, msg) {
+      try { await navigator.clipboard.writeText(val); }
+      catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = val; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      toast(msg);
+    }
+
+    /* =====================================================================
+       1. REALISTIC BLACK-GOLD PBR PROCEDURAL TEXTURES (ZERO SQUARE EDGES, ZERO GLARE!)
+       ===================================================================== */
+    function createSoftStarTexture() {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+      g.addColorStop(0, 'rgba(255,250,235,0.95)');
+      g.addColorStop(0.24, 'rgba(246,216,144,0.58)');
+      g.addColorStop(0.60, 'rgba(180,140,70,0.12)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createNebulaCloudTexture(c1, c2) {
+      // Strictly centered circular falloff reaching 0.0 before canvas border -> ZERO boxy edges!
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g1 = ctx.createRadialGradient(128, 128, 4, 128, 128, 120);
+      g1.addColorStop(0, c1);
+      g1.addColorStop(0.45, c2);
+      g1.addColorStop(0.82, 'rgba(0,0,0,0)');
+      g1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, 256, 256);
+
+      // Soft organic inner wisps well within radius 110
+      const offsets = [[106, 118, 62], [148, 134, 58], [126, 102, 54]];
+      offsets.forEach(([x, y, r]) => {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, c2);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createCosmicEnvTexture() {
+      // Luxury Black & Gold Studio Cosmic Environment Reflection Map
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const bg = ctx.createLinearGradient(0, 0, 512, 256);
+      bg.addColorStop(0, '#050507');
+      bg.addColorStop(0.28, '#1b150c');
+      bg.addColorStop(0.52, '#0c0b10');
+      bg.addColorStop(0.76, '#231b0e');
+      bg.addColorStop(1, '#040406');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 256);
+
+      // Warm Champagne Gold & Ivory jewelry reflections
+      const spots = [
+        [115, 72, 76, 'rgba(255,235,175,0.88)'],
+        [365, 92, 82, 'rgba(223,182,93,0.72)'],
+        [248, 178, 68, 'rgba(255,244,218,0.55)'],
+        [445, 56, 52, 'rgba(255,250,235,0.72)']
+      ];
+      spots.forEach(([x, y, r, col]) => {
+        const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      return tex;
+    }
+
+    function createGasPlanetTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const bands = [
+        [0, '#07070a'], [0.15, '#191511'], [0.28, '#3d301c'],
+        [0.42, '#8b6e3c'], [0.50, '#d8b468'], [0.60, '#5a4629'],
+        [0.74, '#241c13'], [0.88, '#110f12'], [1, '#050507']
+      ];
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      bands.forEach(([stop, col]) => g.addColorStop(stop, col));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 38; i++) {
+        const y = Math.random() * 256, x = Math.random() * 512;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(250,234,173,0.14)' : 'rgba(140,108,52,0.14)';
+        ctx.beginPath(); ctx.ellipse(x, y, 24 + Math.random() * 68, 3 + Math.random() * 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createPlanetaryRingTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 32;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 512, 0);
+      g.addColorStop(0.0, 'rgba(223,182,93,0)');
+      g.addColorStop(0.16, 'rgba(180,145,80,0.34)');
+      g.addColorStop(0.34, 'rgba(246,220,152,0.68)');
+      g.addColorStop(0.48, 'rgba(150,118,62,0.42)');
+      g.addColorStop(0.55, 'rgba(6,6,8,0.05)');
+      g.addColorStop(0.64, 'rgba(223,182,93,0.58)');
+      g.addColorStop(0.84, 'rgba(140,112,64,0.26)');
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 32);
+      return new THREE.CanvasTexture(c);
+    }
+
+    /* =====================================================================
+       2. REALISTIC BLACK-GOLD WEBGL 3D GALAXY + RINGED PLANET + PBR RINGS
+       ===================================================================== */
+    function initRealisticGalaxy3D() {
+      const canvas = $('#galaxy-webgl');
+      if (typeof window.THREE === 'undefined') {
+        initFallbackGalaxy(canvas);
+        return;
+      }
+
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        initFallbackGalaxy(canvas);
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.90;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x030305, 0.022);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envRT = pmrem.fromEquirectangular(createCosmicEnvTexture());
+      scene.environment = envRT.texture;
+      pmrem.dispose();
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+      camera.position.set(0, 0.85, 10.2);
+
+      // Balanced Black-Gold Studio Lighting (Rich highlights, ZERO blown-out glare!)
+      scene.add(new THREE.AmbientLight(0x6e6250, 0.42));
+      const keyGold = new THREE.PointLight(0xf6d88c, 3.6, 40);
+      keyGold.position.set(5.5, 4.5, 6.5);
+      scene.add(keyGold);
+
+      const rimIvory = new THREE.PointLight(0xe5d8c0, 2.2, 34);
+      rimIvory.position.set(-6.0, -2.0, 5.5);
+      scene.add(rimIvory);
+
+      const fillBronze = new THREE.PointLight(0x8c6430, 1.8, 32);
+      fillBronze.position.set(0, -5.0, -3.5);
+      scene.add(fillBronze);
+
+      const starTex = createSoftStarTexture();
+
+      // A. TRUE 4-ARM BLACK-GOLD SPIRAL GALAXY (Balanced non-glaring density!)
+      const galaxyGroup = new THREE.Group();
+      galaxyGroup.position.set(0, -0.4, -10.5);
+      galaxyGroup.rotation.set(0.76, 0.14, -0.22);
+      scene.add(galaxyGroup);
+
+      const isMobile = window.innerWidth < 768;
+      const gCount = isMobile ? 2000 : 3400;
+      const gPos = new Float32Array(gCount * 3);
+      const gCol = new Float32Array(gCount * 3);
+
+      const colCore = new THREE.Color('#f5d78c');
+      const colMid = new THREE.Color('#c5953d');
+      const colPearl = new THREE.Color('#d4cec2');
+      const colOuter = new THREE.Color('#5a4b66');
+
+      const arms = 4;
+      const maxRadius = 22;
+      for (let i = 0; i < gCount; i++) {
+        // Starts at radius >= 1.1 so stars never clump into a harsh bright blob in the dead center!
+        const radius = 1.1 + Math.pow(Math.random(), 1.25) * (maxRadius - 1.1);
+        const armAngle = ((i % arms) / arms) * Math.PI * 2;
+        const spin = radius * 0.44;
+        const scatter = (Math.random() - 0.5) * (0.95 + radius * 0.16);
+        const scatterY = (Math.random() - 0.5) * (0.55 + radius * 0.08);
+        const scatterZ = (Math.random() - 0.5) * (0.95 + radius * 0.16);
+
+        gPos[i * 3] = Math.cos(armAngle + spin) * radius + scatter;
+        gPos[i * 3 + 1] = scatterY * Math.exp(-radius * 0.06);
+        gPos[i * 3 + 2] = Math.sin(armAngle + spin) * radius + scatterZ;
+
+        const ratio = radius / maxRadius;
+        const c = colCore.clone();
+        if (ratio < 0.35) c.lerp(colMid, ratio / 0.35);
+        else if (ratio < 0.70) c.copy(colMid).lerp(colPearl, (ratio - 0.35) / 0.35);
+        else c.copy(colPearl).lerp(colOuter, (ratio - 0.70) / 0.30);
+
+        gCol[i * 3] = c.r; gCol[i * 3 + 1] = c.g; gCol[i * 3 + 2] = c.b;
+      }
+
+      const galGeo = new THREE.BufferGeometry();
+      galGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+      galGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+      const galPoints = new THREE.Points(galGeo, new THREE.PointsMaterial({
+        size: isMobile ? 0.14 : 0.13,
+        map: starTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.62,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      galaxyGroup.add(galPoints);
+
+      // Subtle, soft warm-amber galactic core (NO harsh white center glare!)
+      const coreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createNebulaCloudTexture('rgba(218,175,85,0.16)', 'rgba(120,90,42,0.06)'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      coreSprite.scale.set(13, 9.5, 1);
+      galaxyGroup.add(coreSprite);
+
+      // Organic Volumetric Gold & Deep-Smoke Nebula Clouds (Zero visible square borders!)
+      const nebGoldTex = createNebulaCloudTexture('rgba(190,145,62,0.11)', 'rgba(95,70,32,0.04)');
+      const nebCosmicTex = createNebulaCloudTexture('rgba(96,78,122,0.10)', 'rgba(42,34,62,0.04)');
+      const nebulae = [];
+      [
+        [-8.5, 3.8, -17, 22, nebGoldTex],
+        [9.5, -2.8, -19, 24, nebCosmicTex],
+        [-3.5, -5.2, -14, 18, nebCosmicTex],
+        [5.5, 5.4, -16, 20, nebGoldTex]
+      ].forEach(([x, y, z, s, tex]) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        sp.position.set(x, y, z); sp.scale.set(s, s * 0.78, 1);
+        scene.add(sp); nebulae.push(sp);
+      });
+
+      // Deep Ambient Background Starfield
+      const bgCount = isMobile ? 600 : 1000;
+      const bgPos = new Float32Array(bgCount * 3);
+      for (let i = 0; i < bgCount; i++) {
+        const r = 30 + Math.random() * 48;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        bgPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        bgPos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+        bgPos[i * 3 + 2] = r * Math.cos(ph);
+      }
+      const bgGeo = new THREE.BufferGeometry();
+      bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+      const bgStars = new THREE.Points(bgGeo, new THREE.PointsMaterial({
+        size: 0.16, map: starTex, color: 0xf5e8c8, transparent: true, opacity: 0.65,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      scene.add(bgStars);
+
+      // B. PHOTOREALISTIC BLACK-GOLD RINGED GAS PLANET + MOON
+      const planetGroup = new THREE.Group();
+      planetGroup.position.set(4.8, 2.7, -9.2);
+      planetGroup.rotation.set(0.32, 0.2, -0.35);
+      scene.add(planetGroup);
+
+      const planetMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.48, 56, 56),
+        new THREE.MeshStandardMaterial({
+          map: createGasPlanetTexture(),
+          roughness: 0.62,
+          metalness: 0.18,
+          envMapIntensity: 0.9
+        })
+      );
+      planetGroup.add(planetMesh);
+
+      const planetHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createNebulaCloudTexture('rgba(223,182,93,0.22)', 'rgba(130,96,42,0.06)'),
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      planetHalo.scale.set(5.2, 5.2, 1);
+      planetGroup.add(planetHalo);
+
+      const pRingGeo = new THREE.RingGeometry(1.95, 3.35, 96);
+      const posAttr = pRingGeo.attributes.position;
+      const uvAttr = pRingGeo.attributes.uv;
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i), vy = posAttr.getY(i);
+        const dist = Math.sqrt(vx * vx + vy * vy);
+        uvAttr.setXY(i, (dist - 1.95) / (3.35 - 1.95), 0.5);
+      }
+      const pRingMat = new THREE.MeshStandardMaterial({
+        map: createPlanetaryRingTexture(),
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.88,
+        roughness: 0.38,
+        metalness: 0.35
+      });
+      const pRing = new THREE.Mesh(pRingGeo, pRingMat);
+      pRing.rotation.x = Math.PI / 2;
+      planetGroup.add(pRing);
+
+      const miniMoon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe6dac2, roughness: 0.72, metalness: 0.12 })
+      );
+      planetGroup.add(miniMoon);
+
+      // C. REALISTIC BLACK-GOLD PBR 3D INTERLOCKING WEDDING RINGS + BRILLIANT DIAMOND
+      const ringsGroup = new THREE.Group();
+      ringsGroup.position.set(0, 0.35, -1.8);
+      scene.add(ringsGroup);
+
+      const pbrGold = new THREE.MeshStandardMaterial({
+        color: 0xeac060,
+        metalness: 0.96,
+        roughness: 0.16,
+        envMapIntensity: 1.85
+      });
+      const pbrBlackGold = new THREE.MeshStandardMaterial({
+        color: 0x3b3124,
+        metalness: 0.94,
+        roughness: 0.20,
+        envMapIntensity: 2.0
+      });
+
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.105, 42, 110), pbrGold);
+      ring1.position.set(-0.54, 0.04, 0);
+      ring1.rotation.set(0.46, 0.32, 0.22);
+      ringsGroup.add(ring1);
+
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.095, 42, 110), pbrBlackGold);
+      ring2.position.set(0.54, -0.04, 0.14);
+      ring2.rotation.set(-0.46, -0.30, -0.24);
+      ringsGroup.add(ring2);
+
+      const diamondMat = new THREE.MeshPhysicalMaterial({
+        color: 0xfffaf0,
+        metalness: 0.08,
+        roughness: 0.03,
+        transmission: 0.88,
+        ior: 2.42,
+        thickness: 1.0,
+        envMapIntensity: 2.2,
+        emissive: 0xffeec2,
+        emissiveIntensity: 0.16
+      });
+      const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), diamondMat);
+      diamond.position.set(0.54, 1.30, 0.18);
+      diamond.scale.set(1.0, 1.18, 1.0);
+      ringsGroup.add(diamond);
+
+      const diamondFlare = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: starTex, color: 0xfaeaad, transparent: true, opacity: 0.55,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      diamondFlare.position.set(0.54, 1.40, 0.22);
+      diamondFlare.scale.set(0.62, 0.62, 1);
+      ringsGroup.add(diamondFlare);
+
+      // -----------------------------------------------------------------
+      // D. SHOOTING METEORS STREAKING ACROSS THE GALAXY
+      // -----------------------------------------------------------------
+      const meteors = Array.from({ length: 3 }, () => {
+        const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(2.4, 1.1, 0)]);
+        const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xfff4cc, transparent: true, opacity: 0 }));
+        scene.add(line);
+        return { line, timer: Math.random() * 6, dur: 1.4, sx: -9 + Math.random() * 6, sy: 4 + Math.random() * 4, z: -8 - Math.random() * 8 };
+      });
+
+      // Responsive 3D Framing for Mobile Portrait vs Laptop/Desktop!
+      function syncViewport3D() {
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const narrow = aspect < 0.85;
+        ringsGroup.scale.setScalar(narrow ? 0.72 : 1.0);
+        planetGroup.position.set(narrow ? 1.85 : 4.8, narrow ? 3.2 : 2.7, narrow ? -10.5 : -8.8);
+        planetGroup.scale.setScalar(narrow ? 0.72 : 1.0);
+      }
+      syncViewport3D();
+      window.addEventListener('resize', syncViewport3D);
+
+      // Interactive 360° Drag Orbit when "Jelajah 3D" Mode is Active!
+      let orbitDrag = false, lastX = 0, lastY = 0;
+      const dragStart = (x, y) => { if (!exploreMode) return; orbitDrag = true; lastX = x; lastY = y; };
+      const dragMove = (x, y) => {
+        if (!orbitDrag || !exploreMode) return;
+        camState.orbitYaw += (x - lastX) * 0.0065;
+        camState.orbitPitch = Math.max(-0.8, Math.min(0.85, camState.orbitPitch + (y - lastY) * 0.005));
+        lastX = x; lastY = y;
+      };
+      const dragEnd = () => { orbitDrag = false; };
+      canvas.addEventListener('mousedown', (e) => dragStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => dragMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', dragEnd);
+      canvas.addEventListener('touchstart', (e) => dragStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => { if (orbitDrag) dragMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', dragEnd);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, clock.getDelta());
+        const t = clock.getElapsedTime();
+
+        // Decay warp burst smoothly
+        camState.warpBoost *= Math.pow(0.08, dt);
+
+        // Rotate galaxy, planet & orbiting moon
+        galaxyGroup.rotation.y = t * 0.055 + camState.scrollProgress * 0.65;
+        bgStars.rotation.y = t * 0.008;
+        planetMesh.rotation.y = t * 0.12;
+        miniMoon.position.set(Math.cos(t * 0.55) * 3.85, Math.sin(t * 0.55) * 0.55, Math.sin(t * 0.55) * 3.85);
+
+        // Animate PBR rings & subtle diamond glint
+        ringsGroup.rotation.y = t * 0.28 + camState.scrollProgress * Math.PI * 1.4 + camState.pointerX * 0.35;
+        ringsGroup.rotation.x = Math.sin(t * 0.42) * 0.15 + camState.pointerY * 0.22;
+        ringsGroup.position.y = (opened ? 0.5 - camState.scrollProgress * 1.25 : 0.3) + Math.sin(t * 0.8) * 0.14;
+        diamond.rotation.y = t * 1.6;
+        const flareScale = 0.46 + Math.abs(Math.sin(t * 2.8)) * 0.26;
+        diamondFlare.scale.set(flareScale, flareScale, 1);
+
+        // Orbiting specular key light makes metallic rings shimmer realistically!
+        keyGold.position.x = Math.cos(t * 0.65) * 6.0;
+        keyGold.position.y = 3.5 + Math.sin(t * 0.5) * 1.8;
+
+        // Shooting meteors
+        meteors.forEach((m) => {
+          m.timer -= dt;
+          if (m.timer < 0 && m.timer > -m.dur) {
+            const p = -m.timer / m.dur;
+            m.line.material.opacity = Math.sin(p * Math.PI) * 0.9;
+            m.line.position.set(m.sx + p * 14, m.sy - p * 6.4, m.z);
+          } else {
+            m.line.material.opacity = 0;
+            if (m.timer <= -m.dur) {
+              m.timer = 3.5 + Math.random() * 6.5;
+              m.sx = -11 + Math.random() * 8;
+              m.sy = 3.5 + Math.random() * 4.5;
+            }
+          }
+        });
+
+        // Camera positioning (Explore 360° Orbit vs Smooth Scroll Parallax!)
+        if (exploreMode) {
+          const dist = 6.8;
+          const tx = Math.sin(camState.orbitYaw) * Math.cos(camState.orbitPitch) * dist;
+          const ty = Math.sin(camState.orbitPitch) * dist + 0.4;
+          const tz = Math.cos(camState.orbitYaw) * Math.cos(camState.orbitPitch) * dist;
+          camera.position.x += (tx - camera.position.x) * 0.08;
+          camera.position.y += (ty - camera.position.y) * 0.08;
+          camera.position.z += (tz - camera.position.z) * 0.08;
+          camera.lookAt(0, 0.25, -1.2);
+        } else {
+          const tx = camState.pointerX * 1.25;
+          const ty = 0.75 - camState.pointerY * 0.75 - camState.scrollProgress * 1.6;
+          const tz = camState.targetZ - camState.scrollProgress * 2.1 - camState.warpBoost * 2.2;
+          camera.position.x += (tx - camera.position.x) * 0.045;
+          camera.position.y += (ty - camera.position.y) * 0.045;
+          camera.position.z += (tz - camera.position.z) * 0.045;
+          camera.lookAt(0, opened ? -camState.scrollProgress * 0.65 : 0.2, -2.0);
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function initFallbackGalaxy(canvas) {
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      const stars = Array.from({ length: 240 }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.9, p: Math.random() * 6 }));
+      function frame(t) {
+        ctx.clearRect(0, 0, w, h);
+        stars.forEach((s) => {
+          ctx.fillStyle = `rgba(230,240,255,${0.25 + 0.75 * Math.abs(Math.sin(t * 0.002 + s.p))})`;
+          ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* =====================================================================
+       3. MEGA 14-PHOTO GALLERY (3D ORBITAL CAROUSEL + BENTO GRID + LIGHTBOX)
+       ===================================================================== */
+    function initMegaGallery() {
+      const photos = WEDDING_CONFIG.gallery;
+      const total = photos.length;
+      const ring = $('#orbital-ring');
+      const stage = $('#orbital-stage');
+      let curIdx = 0;
+      let autoSpin = true;
+      let dragging = false, startX = 0, didDrag = false;
+
+      // Build 3D Orbital Cards (Smart radial 3D coverflow-orbit that stays crisp even with 14 photos!)
+      ring.innerHTML = '';
+      photos.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'orbital-card';
+        const img = document.createElement('img');
+        img.alt = item.caption;
+        img.loading = 'lazy';
+        attachFallback(img, item.caption);
+        img.src = item.url;
+        const cap = document.createElement('div');
+        cap.className = 'orbital-cap';
+        cap.textContent = item.caption;
+        card.append(img, cap);
+
+        card.addEventListener('click', () => {
+          if (didDrag) return;
+          if (i === curIdx) openLightbox(i);
+          else { curIdx = i; layoutOrbital(); }
+        });
+        ring.appendChild(card);
+      });
+
+      function layoutOrbital() {
+        const cards = $$('.orbital-card');
+        const narrow = window.innerWidth < 600;
+        const stepX = narrow ? 96 : 155;
+        cards.forEach((card, i) => {
+          let diff = i - curIdx;
+          if (diff > total / 2) diff -= total;
+          if (diff < -total / 2) diff += total;
+          const abs = Math.abs(diff);
+
+          card.classList.toggle('is-front', diff === 0);
+          if (abs > 3) {
+            card.style.opacity = '0';
+            card.style.pointerEvents = 'none';
+            card.style.transform = `translateX(${diff * stepX}px) translateZ(-360px) scale(0.5)`;
+            card.style.zIndex = '0';
+          } else {
+            const tx = diff * stepX;
+            const tz = -abs * (narrow ? 95 : 130);
+            const ry = diff * -26;
+            const scale = diff === 0 ? 1 : abs === 1 ? 0.86 : abs === 2 ? 0.72 : 0.6;
+            card.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${scale})`;
+            card.style.opacity = diff === 0 ? '1' : abs === 1 ? '0.84' : abs === 2 ? '0.52' : '0.24';
+            card.style.zIndex = String(20 - abs);
+            card.style.pointerEvents = 'auto';
+          }
+        });
+        $('#gal-counter').textContent = `${curIdx + 1} / ${total}`;
+      }
+      layoutOrbital();
+      window.addEventListener('resize', layoutOrbital);
+
+      $('#gal-prev').addEventListener('click', () => { curIdx = (curIdx - 1 + total) % total; layoutOrbital(); });
+      $('#gal-next').addEventListener('click', () => { curIdx = (curIdx + 1) % total; layoutOrbital(); });
+      $('#gal-auto').addEventListener('click', () => {
+        autoSpin = !autoSpin;
+        $('#gal-auto').textContent = `Auto 3D: ${autoSpin ? 'ON' : 'OFF'}`;
+        $('#gal-auto').classList.toggle('active', autoSpin);
+      });
+      setInterval(() => {
+        if (autoSpin && opened && !$('#orbital-wrap').classList.contains('hidden')) {
+          curIdx = (curIdx + 1) % total;
+          layoutOrbital();
+        }
+      }, 3400);
+
+      // Drag / Swipe on 3D Orbital Stage
+      const onStart = (x) => { dragging = true; didDrag = false; startX = x; };
+      const onEnd = (x) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = x - startX;
+        if (Math.abs(dx) > 36) {
+          didDrag = true;
+          curIdx = dx < 0 ? (curIdx + 1) % total : (curIdx - 1 + total) % total;
+          layoutOrbital();
+          setTimeout(() => { didDrag = false; }, 120);
+        }
+      };
+      stage.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mouseup', (e) => onEnd(e.clientX));
+      stage.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      stage.addEventListener('touchend', (e) => onEnd(e.changedTouches[0].clientX), { passive: true });
+
+      // Build Mode B: Full 14-Photo Bento Grid + Category Filters
+      const cats = ['Semua', ...Array.from(new Set(photos.map((p) => p.category)))];
+      const filterRow = $('#gal-filter-row');
+      filterRow.innerHTML = cats.map((cat, idx) => `
+        <button type="button" class="filter-chip${idx === 0 ? ' active' : ''}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)} (${cat === 'Semua' ? total : photos.filter((p) => p.category === cat).length})
+        </button>
+      `).join('');
+
+      function renderBento(cat) {
+        const grid = $('#gal-bento-grid');
+        grid.innerHTML = '';
+        photos.forEach((item, originalIdx) => {
+          if (cat !== 'Semua' && item.category !== cat) return;
+          const tile = document.createElement('div');
+          tile.className = 'bento-tile' + (cat === 'Semua' && item.wide ? ' featured-wide' : '');
+          const img = document.createElement('img');
+          img.alt = item.caption;
+          img.loading = 'lazy';
+          attachFallback(img, item.caption);
+          img.src = item.url;
+          tile.innerHTML = `<div class="bento-overlay"><div class="bento-cat">${escapeHtml(item.category)}</div><div class="bento-cap">${escapeHtml(item.caption)}</div></div>`;
+          tile.prepend(img);
+          tile.addEventListener('click', () => openLightbox(originalIdx));
+          grid.appendChild(tile);
+        });
+      }
+      renderBento('Semua');
+
+      $$('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          $$('.filter-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          renderBento(chip.dataset.cat);
+        });
+      });
+
+      // Switch between 3D Orbital Mode & Full 14-Photo Bento Grid
+      $('#tab-3d').addEventListener('click', () => {
+        $('#tab-3d').classList.add('active'); $('#tab-grid').classList.remove('active');
+        $('#orbital-wrap').classList.remove('hidden'); $('#bento-wrap').classList.remove('active');
+      });
+      $('#tab-grid').addEventListener('click', () => {
+        $('#tab-grid').classList.add('active'); $('#tab-3d').classList.remove('active');
+        $('#orbital-wrap').classList.add('hidden'); $('#bento-wrap').classList.add('active');
+      });
+
+      // Fullscreen Swipeable Lightbox
+      function openLightbox(idx) {
+        lbIndex = (idx + total) % total;
+        const item = photos[lbIndex];
+        const img = $('#lb-img');
+        attachFallback(img, item.caption);
+        img.src = item.url;
+        $('#lb-caption').textContent = `${item.category} — ${item.caption}`;
+        $('#lb-counter').textContent = `${lbIndex + 1} / ${total}`;
+        $('#lightbox').classList.add('open');
+      }
+      $('#lb-prev').addEventListener('click', () => openLightbox(lbIndex - 1));
+      $('#lb-next').addEventListener('click', () => openLightbox(lbIndex + 1));
+      let lbTouchX = 0;
+      $('#lightbox').addEventListener('touchstart', (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
+      $('#lightbox').addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - lbTouchX;
+        if (Math.abs(dx) > 40) openLightbox(dx < 0 ? lbIndex + 1 : lbIndex - 1);
+      }, { passive: true });
+      const closeLb = () => $('#lightbox').classList.remove('open');
+      $('#lb-close').addEventListener('click', closeLb);
+      $('#lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLb(); });
+      document.addEventListener('keydown', (e) => {
+        if (!$('#lightbox').classList.contains('open')) return;
+        if (e.key === 'Escape') closeLb();
+        if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+        if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+      });
+    }
+
+    /* =====================================================================
+       4. POPULATE CONTENT, CALENDAR, TILT CARDS, GIFT CARDS, WISHES & AUDIO
+       ===================================================================== */
+    function populateContent() {
+      const c = WEDDING_CONFIG;
+      const coupleShort = `${c.groom.nickname} & ${c.bride.nickname}`;
+      const coupleFullLine = `${c.groom.fullName.toUpperCase()} & ${c.bride.fullName.toUpperCase()}`;
+
+      const map = {
+        coupleShort, coupleFullLine,
+        eventDateDisplay: c.eventDateDisplay,
+        quoteText: c.quoteText, quoteRef: c.quoteRef, openingGreeting: c.openingGreeting,
+        groomNick: c.groom.nickname, groomFull: c.groom.fullName, groomParents: c.groom.parents,
+        brideNick: c.bride.nickname, brideFull: c.bride.fullName, brideParents: c.bride.parents,
+        akadTitle: c.akad.title, akadTime: c.akad.time, akadVenue: c.akad.venue, akadAddress: c.akad.address,
+        resepsiTitle: c.resepsi.title, resepsiTime: c.resepsi.time, resepsiVenue: c.resepsi.venue, resepsiAddress: c.resepsi.address,
+        liveNote: c.liveNote, dressCodeTitle: c.dressCodeTitle, dressCodeNote: c.dressCodeNote
+      };
+      $$('[data-bind]').forEach((el) => { const k = el.getAttribute('data-bind'); if (map[k] !== undefined) el.textContent = map[k]; });
+
+      const params = new URLSearchParams(window.location.search);
+      const guest = params.get('to') || params.get('kepada');
+      if (guest && guest.trim()) {
+        const clean = guest.trim().slice(0, 65);
+        $('#guest-name-display').textContent = clean;
+        $('#w-name').value = clean;
+      }
+
+      const setImg = (sel, src, lbl) => { const el = $(sel); attachFallback(el, lbl); el.src = src; };
+      setImg('#hero-img', c.heroPhoto, coupleShort);
+      setImg('#groom-img', c.groom.photo, c.groom.nickname);
+      setImg('#bride-img', c.bride.photo, c.bride.nickname);
+
+      $('#groom-ig').href = c.groom.instagramUrl; $('#groom-ig').textContent = c.groom.instagram;
+      $('#bride-ig').href = c.bride.instagramUrl; $('#bride-ig').textContent = c.bride.instagram;
+      $('#akad-map').href = c.akad.mapsUrl; $('#resepsi-map').href = c.resepsi.mapsUrl;
+      $('#maps-iframe').src = c.mapsEmbedUrl;
+      if (!c.showLiveStreaming) $('#live-card').style.display = 'none'; else $('#live-btn').href = c.liveStreamingUrl;
+
+      const gTitle = encodeURIComponent(`Pernikahan ${c.groom.fullName} & ${c.bride.fullName}`);
+      const gLoc = encodeURIComponent(`${c.resepsi.venue}, ${c.resepsi.address}`);
+      $('#gcal-btn').href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gTitle}&dates=20270529T010000Z/20270529T080000Z&location=${gLoc}`;
+
+      // Accurate May 2027 Calendar (May 1 = Saturday)
+      const calEl = $('#cal-days');
+      for (let i = 0; i < new Date(2027, 4, 1).getDay(); i++) {
+        const e = document.createElement('span'); e.className = 'cal-cell'; calEl.appendChild(e);
+      }
+      for (let d = 1; d <= 31; d++) {
+        const cell = document.createElement('span');
+        cell.className = 'cal-cell' + (d === 29 ? ' is-day29' : '');
+        cell.textContent = d;
+        calEl.appendChild(cell);
+      }
+
+      $('#rundown-list').innerHTML = c.rundown.map((r) => `
+        <div class="tl-row"><div class="tl-time">${escapeHtml(r.time)}</div><div class="tl-title">${escapeHtml(r.title)}</div><div class="tl-desc">${escapeHtml(r.desc)}</div></div>
+      `).join('');
+
+      $('#story-grid').innerHTML = c.loveStory.map((s) => `
+        <article class="cosmic-card story-card tilt-3d">
+          <img class="story-im" src="${s.photo}" alt="${escapeHtml(s.title)}" />
+          <div class="story-body"><div class="story-yr">${escapeHtml(s.year)}</div><h3 class="story-h">${escapeHtml(s.title)}</h3><p class="story-p">${escapeHtml(s.desc)}</p></div>
+        </article>
+      `).join('');
+      $$('.story-im').forEach((im) => attachFallback(im, 'Kisah Cinta'));
+
+      $('#gift-3d-grid').innerHTML = c.gifts.map((g) => `
+        <div class="flip-scene" tabindex="0" role="button" aria-label="Putar kartu 3D ${escapeHtml(g.bank)}">
+          <div class="flip-card">
+            <div class="flip-face flip-front">
+              <div class="card-top"><div class="chip-gold"></div><div class="card-bank">${escapeHtml(g.bank)}</div></div>
+              <div class="card-num">${escapeHtml(g.number)}</div>
+              <div class="card-foot"><span class="card-holder">a.n. ${escapeHtml(g.holder)}</span><span class="flip-hint">Putar 3D ↻</span></div>
+            </div>
+            <div class="flip-face flip-back">
+              <div style="font-family:var(--font-serif);font-size:12px;font-weight:700;letter-spacing:0.16em;color:#8a6522;">${escapeHtml(g.bank)}</div>
+              <div style="font-size:1.2rem;font-weight:800;letter-spacing:0.08em;">${escapeHtml(g.number)}</div>
+              <div style="font-size:12.5px;color:#46526d;">a.n. ${escapeHtml(g.holder)}</div>
+              <button type="button" class="btn-star copy-bank-btn" data-copy="${g.number.replace(/\s+/g, '')}" style="padding:9px 20px;font-size:11px;">Salin No. Rekening</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      $$('.flip-scene').forEach((sc) => {
+        sc.addEventListener('click', (e) => { if (!e.target.closest('.copy-bank-btn')) sc.classList.toggle('flipped'); });
+        sc.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sc.classList.toggle('flipped'); } });
+      });
+      $$('.copy-bank-btn').forEach((btn) => btn.addEventListener('click', (e) => {
+        e.stopPropagation(); copyText(btn.dataset.copy, `Nomor ${btn.dataset.copy} berhasil disalin!`);
+      }));
+
+      $('#gift-addr-text').textContent = c.shippingAddress;
+      $('#copy-addr-btn').addEventListener('click', () => copyText(c.shippingAddress, 'Alamat pengiriman kado disalin!'));
+      $('#confirm-gift-wa').href = `https://wa.me/${c.whatsappNumber}?text=${encodeURIComponent(`Halo ${coupleShort}, saya ingin mengonfirmasi tanda kasih pernikahan untuk 29 Mei 2027.`)}`;
+
+      drawQR();
+      if (c.musicUrl) $('#bg-audio').src = c.musicUrl;
+    }
+
+    function drawQR() {
+      const cv = $('#qr-canvas'), ctx = cv.getContext('2d'), sz = cv.width, cells = 21, pad = 8, cs = (sz - pad * 2) / cells;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, sz, sz);
+      const finder = (r, c) => {
+        ctx.fillStyle = '#070a1c'; ctx.fillRect(pad + c * cs, pad + r * cs, 7 * cs, 7 * cs);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(pad + (c + 1) * cs, pad + (r + 1) * cs, 5 * cs, 5 * cs);
+        ctx.fillStyle = '#070a1c'; ctx.fillRect(pad + (c + 2) * cs, pad + (r + 2) * cs, 3 * cs, 3 * cs);
+      };
+      finder(0, 0); finder(0, cells - 7); finder(cells - 7, 0);
+      let seed = 20270529; ctx.fillStyle = '#070a1c';
+      for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) {
+        if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        if ((seed >>> 24) % 2 === 0) ctx.fillRect(pad + c * cs, pad + r * cs, cs - 0.2, cs - 0.2);
+      }
+      $('#save-qr-btn').addEventListener('click', () => {
+        const a = document.createElement('a'); a.download = 'QRIS-Fadlan-Rahma.png'; a.href = cv.toDataURL('image/png'); a.click();
+        toast('Gambar QRIS berhasil disimpan!');
+      });
+    }
+
+    function initTiltCards() {
+      $$('.tilt-3d').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          if (window.innerWidth < 860) return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          card.style.setProperty('--mx', `${px * 100}%`);
+          card.style.setProperty('--my', `${py * 100}%`);
+          card.style.transform = `perspective(1100px) rotateX(${(0.5 - py) * 10}deg) rotateY(${(px - 0.5) * 12}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+        });
+      });
+    }
+
+    function initCountdown() {
+      const target = new Date(WEDDING_CONFIG.eventISO).getTime(), secCube = $('#cd-sec-cube');
+      let lastS = -1;
+      const tick = () => {
+        const d = Math.max(0, target - Date.now()), s = Math.floor((d / 1000) % 60);
+        $('#cd-d').textContent = String(Math.floor(d / 86400000)).padStart(2, '0');
+        $('#cd-h').textContent = String(Math.floor((d / 3600000) % 24)).padStart(2, '0');
+        $('#cd-m').textContent = String(Math.floor((d / 60000) % 60)).padStart(2, '0');
+        $('#cd-s').textContent = String(s).padStart(2, '0');
+        if (s !== lastS) { lastS = s; secCube.classList.remove('flip'); void secCube.offsetWidth; secCube.classList.add('flip'); }
+      };
+      tick(); setInterval(tick, 1000);
+    }
+
+    const STORAGE_KEY = 'maulana_galaxy_3d_wishes_v1';
+    function initWishes() {
+      let list = [...WEDDING_CONFIG.initialWishes];
+      try { const s = localStorage.getItem(STORAGE_KEY); if (s) list = JSON.parse(s); } catch (e) {}
+      const render = () => {
+        $('#stat-hadir').textContent = list.filter((x) => x.status === 'Hadir').length;
+        $('#stat-ragu').textContent = list.filter((x) => x.status !== 'Hadir').length;
+        $('#stat-total').textContent = list.length;
+        $('#wish-feed').innerHTML = list.map((w) => `
+          <div class="wish-item">
+            <div class="wish-head"><span class="wish-name">${escapeHtml(w.name)}</span><span class="wish-tag">${escapeHtml(w.status)}${w.guests ? ' • ' + escapeHtml(w.guests) : ''}</span></div>
+            <p class="wish-body">${escapeHtml(w.message)}</p><div class="wish-time">${escapeHtml(w.time)}</div>
+          </div>
+        `).join('');
+      };
+      render();
+      $('#magic-btn').addEventListener('click', () => { $('#w-msg').value = WISH_SUGGESTIONS[wishIdx++ % WISH_SUGGESTIONS.length]; toast('🪄 Saran ucapan disiapkan!'); });
+      $('#wish-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('#w-name').value.trim(), status = $('#w-status').value, guests = $('#w-guests').value, message = $('#w-msg').value.trim();
+        if (!name || !message) return;
+        list.unshift({ name, status, guests, message, time: 'Baru saja' });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50))); } catch (err) {}
+        render(); $('#w-msg').value = ''; toast(`Terima kasih ${name}, ucapan Anda tercatat!`);
+      });
+      $('#wa-rsvp-btn').addEventListener('click', () => {
+        const name = $('#w-name').value.trim() || 'Tamu Undangan', status = $('#w-status').value, guests = $('#w-guests').value, msg = $('#w-msg').value.trim();
+        const text = `Halo Fadlan & Rahma, saya *${name}* mengonfirmasi kehadiran pernikahan 29 Mei 2027:\n• Status: *${status}*\n• Jumlah: *${guests}*${msg ? `\n• Doa/Ucapan: ${msg}` : ''}\n\nTerima kasih!`;
+        window.open(`https://wa.me/${WEDDING_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      });
+    }
+
+    // Ambient Cosmic Harp + Dreamy Pad Synth Fallback
+    const COSMIC_NOTES = [293.66, 369.99, 440, 554.37, 587.33, 440, 246.94, 369.99, 493.88, 587.33, 196, 293.66, 392, 493.88, 220, 329.63, 440, 554.37];
+    let nStep = 0;
+    function playCosmicTone(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+      const f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 0.5, now);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(1400, now); f.frequency.exponentialRampToValueAtTime(340, now + 2.8);
+      g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.048, now + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, now + 3.0);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o2.start(now); o.stop(now + 3.1); o2.stop(now + 3.1);
+    }
+    function startMusic() {
+      const fab = $('#music-fab');
+      if (WEDDING_CONFIG.musicUrl) {
+        $('#bg-audio').play().then(() => { musicOn = true; fab.classList.add('playing'); }).catch(() => {});
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      clearInterval(musicTimer);
+      musicOn = true; fab.classList.add('playing');
+      playCosmicTone(COSMIC_NOTES[nStep++ % COSMIC_NOTES.length]);
+      musicTimer = setInterval(() => { if (musicOn) playCosmicTone(COSMIC_NOTES[nStep++ % COSMIC_NOTES.length]); }, 720);
+    }
+    function stopMusic() {
+      musicOn = false; $('#music-fab').classList.remove('playing');
+      if (WEDDING_CONFIG.musicUrl) $('#bg-audio').pause();
+      clearInterval(musicTimer);
+    }
+
+    function openGalaxyInvitation(withMusic = true) {
+      if (opened) return;
+      opened = true;
+      camState.warpBoost = 1.8;
+      camState.targetZ = 6.2;
+      $('#cover-galaxy').classList.add('warping');
+      document.body.classList.remove('locked');
+      $('#explore-btn').classList.add('show');
+      if (withMusic) startMusic();
+      window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('load', () => {
+      populateContent();
+      initRealisticGalaxy3D();
+      initMegaGallery();
+      initTiltCards();
+      initCountdown();
+      initWishes();
+
+      window.addEventListener('mousemove', (e) => {
+        camState.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+        camState.pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+      window.addEventListener('scroll', () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        camState.scrollProgress = Math.min(1, Math.max(0, window.scrollY / max));
+      }, { passive: true });
+
+      $('#open-galaxy-btn').addEventListener('click', () => openGalaxyInvitation(true));
+      if (new URLSearchParams(window.location.search).get('open') === '1') openGalaxyInvitation(false);
+
+      // Interactive 360° Galaxy Explore Toggle
+      $('#explore-btn').addEventListener('click', () => {
+        exploreMode = !exploreMode;
+        document.body.classList.toggle('explore-3d', exploreMode);
+        $('#explore-btn').textContent = exploreMode ? '✕ Tutup Mode 3D' : '✦ Jelajah 3D';
+      });
+
+      $('#music-fab').addEventListener('click', () => musicOn ? stopMusic() : startMusic());
+
+      const unfoldObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in-view'); unfoldObs.unobserve(en.target); } });
+      }, { threshold: 0.08 });
+      $$('.unfold-3d').forEach((el) => unfoldObs.observe(el));
+
+      const navObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            const id = en.target.id;
+            $$('.dock-link').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+          }
+        });
+      }, { threshold: 0.3 });
+      ['home', 'mempelai', 'acara', 'galeri', 'hadiah', 'ucapan'].forEach((id) => {
+        const el = $('#' + id); if (el) navObs.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>
